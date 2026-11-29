@@ -26,6 +26,3 @@ npm run test:ci     # тести + coverage (папка coverage/)
 
 Тести: [`test/sum.test.js`](test/sum.test.js) — додавання чисел та помилка на нечислових аргументах.
 
-## Посилання
-
-- Успішний запуск CI: _<вставте посилання на Actions run>_
