@@ -27,7 +27,6 @@ Workflow [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
 
 Бейдж статусу є на початку [`README.md`](../../README.md).
 
-![Успішний запуск](../screenshots/lab07-actions-green.png)
 
 *Вкладка Actions: зелений запуск CI/CD (скріншот за бажанням).*
 
