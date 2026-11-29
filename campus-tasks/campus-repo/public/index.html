@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusTasks</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+    h1 { margin-bottom: .2rem } section { border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    h2 { margin-top: 0 } h3 { margin: .8rem 0 .3rem }
+    input, select, textarea, button { font: inherit; padding: .35rem .5rem; margin: .15rem 0; }
+    textarea { width: 100%; box-sizing: border-box; }
+    .badge { padding: .15rem .6rem; border-radius: 999px; font-size: .85rem; }
+    .ok { background: #d1fae5; color: #065f46 } .bad { background: #fee2e2; color: #991b1b }
+    .tag { padding: .05rem .5rem; border-radius: 6px; font-size: .8rem; background: #e5e7eb }
+    .graded { background: #d1fae5; color: #065f46 } .submitted { background: #fef3c7; color: #92400e }
+    #degraded { background: #fef3c7; border: 1px solid #f59e0b; padding: .75rem; border-radius: 8px; }
+    #userbar { margin: .6rem 0; padding: .5rem .75rem; background: #eef2ff; border-radius: 8px; }
+    ul { padding-left: 1.1rem } li { margin: .5rem 0 } small, .muted { color: #52606d }
+    .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: .6rem .8rem; margin: .4rem 0; list-style: none; }
+    .card pre { white-space: pre-wrap; background: #f8fafc; padding: .4rem; border-radius: 6px; margin: .3rem 0; }
+    .msg { margin-top: .4rem } .err { color: #991b1b } .okmsg { color: #065f46 }
+    .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center }
+    [hidden] { display: none !important }
+  </style>
+</head>
+<body>
+  <h1>CampusTasks <span id="health" class="badge">API: …</span></h1>
+  <small>Трекер завдань для студентів і викладачів</small>
+
+  <div id="userbar" hidden>
+    Ви увійшли як <b id="who"></b> (<span id="role"></span>)
+    <button id="logout" type="button">Вийти</button>
+  </div>
+
+  <div id="degraded" hidden>⚠️ Сервіс перевантажено. Кнопки тимчасово вимкнені — спробуємо знову за кілька секунд.</div>
+
+  <section id="auth-section" hidden>
+    <h2>Вхід і реєстрація</h2>
+    <div class="row">
+      <button id="tab-login" type="button">Вхід</button>
+      <button id="tab-register" type="button">Реєстрація</button>
+    </div>
+    <form id="login-form">
+      <div><input id="l-email" type="email" placeholder="Email" autocomplete="username" required></div>
+      <div><input id="l-password" type="password" placeholder="Пароль" autocomplete="current-password" required></div>
+      <button type="submit">Увійти</button>
+    </form>
+    <form id="register-form" hidden>
+      <div><input id="r-name" placeholder="Ім'я" autocomplete="name" required></div>
+      <div><input id="r-email" type="email" placeholder="Email" autocomplete="username" required></div>
+      <div><input id="r-password" type="password" placeholder="Пароль (від 8 символів)" minlength="8" autocomplete="new-password" required></div>
+      <div>
+        <select id="r-role"><option value="student">Студент</option><option value="teacher">Викладач</option></select>
+        <input id="r-invite" placeholder="Код запрошення викладача" hidden>
+      </div>
+      <button type="submit">Зареєструватися</button>
+    </form>
+    <div id="auth-msg" class="msg"></div>
+  </section>
+
+  <div id="app" hidden>
+    <section id="teacher-panel" hidden>
+      <h2>Нове завдання</h2>
+      <form id="task-form">
+        <input id="t-title" placeholder="Назва завдання" required>
+        <input id="t-due" type="date">
+        <select id="t-priority"><option>low</option><option selected>normal</option><option>high</option></select>
+        <div><textarea id="t-desc" rows="2" placeholder="Опис (необов'язково)"></textarea></div>
+        <button type="submit">Створити</button>
+      </form>
+      <div id="task-msg" class="msg"></div>
+    </section>
+
+    <section>
+      <h2>Завдання</h2>
+      <ul id="tasks"></ul>
+    </section>
+
+    <section id="student-panel" hidden>
+      <h2>Відправити розв'язок <small>(ідемпотентний POST)</small></h2>
+      <form id="sub-form">
+        <select id="sub-task" required></select>
+        <textarea id="sub-content" rows="3" placeholder="Відповідь" required></textarea>
+        <button type="submit">Відправити</button>
+        <button type="button" id="double">Подвійний клік (демо)</button>
+      </form>
+      <div id="sub-msg" class="msg"></div>
+      <h3>Мої розв'язки та оцінки</h3>
+      <ul id="mine"></ul>
+    </section>
+  </div>
+
+  <section>
+    <h2>Items <small>(Практична 1: клієнт → бекенд → БД)</small></h2>
+    <button id="load-items" type="button">Load items</button>
+    <ul id="items"></ul>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+digraph k8s {
+  rankdir=TB; fontname="DejaVu Sans"; labelloc=t; fontsize=18; pad=0.4; nodesep=0.55; ranksep=0.7; compound=true;
+  label="CampusTasks у Kubernetes — теоретична схема";
+  node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555", margin="0.2,0.1"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#444444"];
+
+  user [label="User / Client\n(браузер)", fillcolor="#eeeeee"];
+  dns  [label="DNS\ncampus-tasks.example.com → IP балансувальника", fillcolor="#eeeeee"];
+  lb   [label="Load Balancer", fillcolor="#eeeeee"];
+
+  subgraph cluster_k8s { label="Kubernetes cluster (Node-и — як абстракція)"; style="rounded,filled"; fillcolor="#eef6ff"; color="#3b6ea5"; margin=20;
+    ing [label="Ingress / Gateway\nHost: campus-tasks.example.com\nPath / → Service campus-tasks-api", fillcolor="#dbeafe"];
+    subgraph cluster_ns { label="Namespace: campus-tasks"; style="rounded,filled"; fillcolor="#f8fbff"; color="#6b94c9"; margin=20;
+      cfg [label="ConfigMap: campus-tasks-config\n(PORT, DB_PATH, RATE_LIMIT_MAX)\nSecret: campus-tasks-secret\n(JWT_SECRET, TEACHER_INVITE_CODE)", fillcolor="#fde2e2"];
+      svc [label="Service: campus-tasks-api\ntype: ClusterIP, port 80 → 8080", fillcolor="#d1fae5"];
+      dep [label="Deployment: campus-tasks-api\nreplicas: 2\nimage: campus-tasks-api:1.0.0", fillcolor="#fef3c7"];
+      p1 [label="Pod 1\ncampus-tasks-api:1.0.0"]; p2 [label="Pod 2\ncampus-tasks-api:1.0.0"];
+      svc -> p1; svc -> p2;
+      dep -> p1 [style=dashed]; dep -> p2 [style=dashed];
+      cfg -> dep [style=dotted];
+    }
+    ing -> svc;
+  }
+
+  subgraph cluster_dev { label="Розробка та доставка"; style="rounded,filled"; fillcolor="#f3e8fd"; color="#7b3fa0"; margin=20;
+    git [label="git-репозиторій\ngithub.com/<user>/campus-tasks", fillcolor="#faf5ff"];
+    ci  [label="CI/CD (GitHub Actions)\nlint → test → build image → push", fillcolor="#faf5ff"];
+    reg [label="Container registry (GHCR)\nghcr.io/<user>/campus-tasks-api:1.0.0", fillcolor="#faf5ff"];
+    git -> ci [label=" git push "]; ci -> reg [label=" docker push "];
+  }
+
+  user -> dns -> lb -> ing;
+  reg -> dep [label=" pull image\n (старт Pod-ів) ", style=dashed, color="#7b3fa0", fontcolor="#7b3fa0"];
+
+  legend [shape=note, style=filled, fillcolor="#ffffff", color="#888888", fontsize=11, label=
+    "Легенда\l──►  шлях запиту / трафік\l- - ►  Deployment створює та підтримує Pod-и; образ тягнеться з registry\l· · ►  конфігурація (ConfigMap/Secret) передається як env\l"];
+  p2 -> legend [style=invis];
+}

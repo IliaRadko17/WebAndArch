@@ -1,0 +1,18 @@
+digraph arch {
+  rankdir=LR; fontname="DejaVu Sans"; labelloc=t; fontsize=18; pad=0.4; nodesep=0.7; ranksep=1.4;
+  label="CampusTasks — архітектурна діаграма";
+  node [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#e8f1fb", color="#3b6ea5", margin="0.2,0.12"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#3b6ea5"];
+
+  client  [label="Client\n(браузер: HTML + JS)\nвхід, завдання, відправка\nрозв'язків, оцінки"];
+  backend [label="Backend API\n(Node.js + Express)\napi → service → domain\n\nмодуль Identity: реєстрація, вхід,\nJWT, ролі student / teacher"];
+  db      [label="Database\n(SQLite)\nusers, tasks, submissions,\nidempotency_keys, items", shape=cylinder, fillcolor="#e6f4ea", color="#2e7d32"];
+
+  notif   [label="Notifications\n(майбутнє)\nнагадування про дедлайни", style="rounded,dashed,filled", fillcolor="#fff8e1", color="#b58900"];
+  obs     [label="Observability\n(Grafana / Loki / Tempo)\nметрики, логи, трейси", style="rounded,dashed,filled", fillcolor="#fff8e1", color="#b58900"];
+
+  client -> backend [label=<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="3" BGCOLOR="white"><TR><TD>HTTP/JSON, REST (OpenAPI)<BR/>Authorization: Bearer JWT</TD></TR></TABLE>>];
+  backend -> db     [label=<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="3" BGCOLOR="white"><TR><TD>SQL</TD></TR></TABLE>>];
+  backend -> notif  [label=<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="3" BGCOLOR="white"><TR><TD>події (дедлайни)</TD></TR></TABLE>>, style=dashed, color="#b58900"];
+  backend -> obs    [label=<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="3" BGCOLOR="white"><TR><TD>OTLP: метрики/логи/трейси</TD></TR></TABLE>>, style=dashed, color="#b58900"];
+}

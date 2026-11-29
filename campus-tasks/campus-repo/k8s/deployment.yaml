@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campus-tasks-api
+  namespace: campus-tasks
+spec:
+  # 1 репліка: БД — файл SQLite усередині Pod-а. Після переходу на PostgreSQL можна збільшити до 2+.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: campus-tasks-api
+  template:
+    metadata:
+      labels:
+        app: campus-tasks-api
+    spec:
+      containers:
+        - name: campus-tasks-api
+          image: campus-tasks-api:1.0.0   # локальний образ: minikube image load campus-tasks-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: NODE_ENV
+              value: production   # у production JWT_SECRET обов'язковий, а код запрошення береться лише із Secret
+          envFrom:
+            - configMapRef:
+                name: campus-tasks-config
+            - secretRef:
+                name: campus-tasks-secret
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          emptyDir: {}   # дані зникають разом із Pod-ом (навчальний варіант)

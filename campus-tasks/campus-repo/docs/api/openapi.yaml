@@ -1,0 +1,535 @@
+openapi: 3.0.3
+info:
+  title: CampusTasks API
+  version: 2.0.0
+  description: >
+    API трекера завдань CampusTasks. Контекст «Identity» (реєстрація, вхід, JWT), контекст «Tasks» (CRUD, лише для
+    викладачів), контекст «Submissions» (ідемпотентна відправка розв'язків студентами та оцінювання викладачами).
+    Усі ендпоінти, окрім `/health`, `/items`, `/auth/register` і `/auth/login`, вимагають заголовка
+    `Authorization: Bearer <token>`.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Auth
+  - name: Tasks
+  - name: Submissions
+  - name: System
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Перевірка живості сервісу
+      security: []
+      responses:
+        "200":
+          description: Сервіс працює
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthResponse" }
+  /items:
+    get:
+      tags: [System]
+      summary: Тестові дані з таблиці items (Практична 1)
+      security: []
+      responses:
+        "200":
+          description: Список items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Item" }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Реєстрація (студент або викладач із кодом запрошення)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201":
+          description: Користувача створено; повертається токен для негайного входу
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403":
+          description: Неправильний код запрошення викладача або реєстрація викладачів вимкнена
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+              example:
+                error: Forbidden
+                code: INVALID_INVITE_CODE
+                details: null
+                requestId: demo-3
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Вхід за email і паролем
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Успішний вхід
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401":
+          description: Невірний email або пароль (однакова відповідь для обох випадків)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+              example:
+                error: Unauthorized
+                code: INVALID_CREDENTIALS
+                details: null
+                requestId: demo-4
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Поточний користувач
+      responses:
+        "200":
+          description: Користувач, якому належить токен
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /tasks:
+    post:
+      tags: [Tasks]
+      summary: Створити завдання (лише викладач)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyOptional"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTaskRequest" }
+      responses:
+        "201":
+          description: Завдання створено; автором стає поточний викладач
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/IdempotencyConflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+    get:
+      tags: [Tasks]
+      summary: Список завдань (усім автентифікованим)
+      responses:
+        "200":
+          description: Список завдань
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TaskResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /tasks/{id}:
+    parameters:
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      tags: [Tasks]
+      summary: Деталі завдання
+      responses:
+        "200":
+          description: Завдання
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Tasks]
+      summary: Оновити завдання (лише автор-викладач)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTaskRequest" }
+      responses:
+        "200":
+          description: Оновлене завдання
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Tasks]
+      summary: Часткове оновлення завдання (лише автор-викладач)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTaskRequest" }
+      responses:
+        "200":
+          description: Оновлене завдання
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Tasks]
+      summary: Видалити завдання разом із розв'язками (лише автор-викладач)
+      responses:
+        "204":
+          description: Видалено
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /tasks/{id}/submissions:
+    parameters:
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      tags: [Submissions]
+      summary: Розв'язки до завдання
+      description: Викладач-автор бачить усі розв'язки, студент — лише власні.
+      responses:
+        "200":
+          description: Список розв'язків
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SubmissionResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /tasks/{id}/summary:
+    parameters:
+      - $ref: "#/components/parameters/TaskId"
+    get:
+      tags: [Submissions]
+      summary: Підсумок по завданню (лише автор-викладач)
+      responses:
+        "200":
+          description: Кількість розв'язків, оцінених і середній бал
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SummaryResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /submissions:
+    post:
+      tags: [Submissions]
+      summary: Відправити розв'язок (лише студент, ідемпотентно)
+      description: >
+        Автор розв'язку береться з токена. Повтор із тим самим Idempotency-Key та тим самим тілом повертає той самий
+        результат без створення дубля (заголовок Idempotent-Replay true). Ключі розділені по користувачах.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateSubmissionRequest" }
+      responses:
+        "201":
+          description: Розв'язок прийнято
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Idempotent-Replay:
+              description: true, якщо це повтор уже виконаної операції
+              schema: { type: string, enum: ["true", "false"] }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/IdempotencyConflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "503":
+          description: Сервіс тимчасово недоступний (клієнт повторює з backoff)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /submissions/mine:
+    get:
+      tags: [Submissions]
+      summary: Мої розв'язки з оцінками (лише студент)
+      responses:
+        "200":
+          description: Власні розв'язки студента, найновіші першими
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SubmissionResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /submissions/{id}/grade:
+    put:
+      tags: [Submissions]
+      summary: Виставити або змінити оцінку (лише автор завдання)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, example: s-9f8e7d6c }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GradeRequest" }
+      responses:
+        "200":
+          description: Оцінений розв'язок
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmissionResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Токен із відповіді `/auth/login` або `/auth/register`.
+  parameters:
+    TaskId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, example: t-1a2b3c4d }
+    IdempotencyKeyRequired:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, example: 7f3c1d2e-5b0a-4c1e-9e55-0c2f6c9a1111 }
+    IdempotencyKeyOptional:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string }
+  headers:
+    XRequestId:
+      description: Кореляційний id запиту (повертається у кожній відповіді)
+      schema: { type: string }
+  responses:
+    ValidationError:
+      description: Помилка валідації
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            error: ValidationError
+            code: TITLE_REQUIRED
+            details: [{ field: title, message: Title is required }]
+            requestId: demo-1
+    Unauthorized:
+      description: Немає токена, токен недійсний або прострочений
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            error: Unauthorized
+            code: UNAUTHENTICATED
+            details: null
+            requestId: demo-5
+    Forbidden:
+      description: Роль або права недостатні (TEACHER_ONLY, STUDENT_ONLY, NOT_TASK_OWNER)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            error: Forbidden
+            code: TEACHER_ONLY
+            details: null
+            requestId: demo-6
+    NotFound:
+      description: Ресурс не знайдено
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            error: NotFound
+            code: TASK_NOT_FOUND
+            details: null
+            requestId: demo-2
+    Conflict:
+      description: Email уже зареєстровано
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            error: Conflict
+            code: EMAIL_TAKEN
+            details: null
+            requestId: demo-7
+    IdempotencyConflict:
+      description: Той самий Idempotency-Key використано з іншим тілом
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    TooManyRequests:
+      description: Перевищено ліміт запитів
+      headers:
+        Retry-After:
+          description: Через скільки секунд повторити
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, example: ok }
+    Item:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: Web Programming }
+    Role:
+      type: string
+      enum: [student, teacher]
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, maxLength: 100, example: Максим }
+        email: { type: string, format: email, example: max@example.com }
+        password: { type: string, format: password, minLength: 8, maxLength: 128 }
+        role: { $ref: "#/components/schemas/Role" }
+        inviteCode:
+          type: string
+          description: Обов'язковий для role = teacher
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    UserResponse:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id: { type: string, example: u-1a2b3c4d }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { $ref: "#/components/schemas/Role" }
+        createdAt: { type: string, format: date-time }
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string, description: "JWT (HS256); термін дії за замовчуванням 8 годин" }
+        user: { $ref: "#/components/schemas/UserResponse" }
+    Priority:
+      type: string
+      enum: [low, normal, high]
+    CreateTaskRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 120, example: Buy milk }
+        description: { type: string }
+        dueDate: { type: string, format: date, nullable: true, example: "2026-12-30" }
+        priority: { $ref: "#/components/schemas/Priority" }
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title: { type: string, maxLength: 120 }
+        description: { type: string }
+        dueDate: { type: string, format: date, nullable: true }
+        priority: { $ref: "#/components/schemas/Priority" }
+    TaskResponse:
+      type: object
+      required: [id, title, priority, createdAt, updatedAt]
+      properties:
+        id: { type: string, example: t-1a2b3c4d }
+        title: { type: string }
+        description: { type: string }
+        dueDate: { type: string, format: date, nullable: true }
+        priority: { $ref: "#/components/schemas/Priority" }
+        authorId: { type: string, nullable: true, description: Викладач-автор (null лише для старих записів) }
+        authorName: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreateSubmissionRequest:
+      type: object
+      required: [taskId, content]
+      properties:
+        taskId: { type: string, example: t-1a2b3c4d }
+        content: { type: string, maxLength: 10000, example: Моя відповідь }
+    GradeRequest:
+      type: object
+      required: [grade]
+      properties:
+        grade: { type: integer, minimum: 0, maximum: 100, example: 90 }
+        feedback: { type: string, maxLength: 1000, nullable: true, example: Добра робота }
+    SubmissionStatus:
+      type: string
+      enum: [submitted, graded]
+    SubmissionResponse:
+      type: object
+      required: [id, taskId, studentName, content, status, createdAt]
+      properties:
+        id: { type: string, example: s-9f8e7d6c }
+        taskId: { type: string }
+        taskTitle: { type: string, description: Є у відповіді /submissions/mine }
+        studentId: { type: string, nullable: true }
+        studentName: { type: string }
+        content: { type: string }
+        grade: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        feedback: { type: string, nullable: true }
+        status: { $ref: "#/components/schemas/SubmissionStatus" }
+        gradedAt: { type: string, format: date-time, nullable: true }
+        gradedBy: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        requestId: { type: string }
+    SummaryResponse:
+      type: object
+      required: [taskId, submissions, graded, averageGrade]
+      properties:
+        taskId: { type: string }
+        submissions: { type: integer, example: 3 }
+        graded: { type: integer, example: 2 }
+        averageGrade: { type: number, nullable: true, example: 85.5 }
+    ErrorResponse:
+      type: object
+      required: [error, requestId]
+      properties:
+        error: { type: string, example: ValidationError }
+        code: { type: string, nullable: true, example: TITLE_REQUIRED }
+        details:
+          type: array
+          nullable: true
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+        requestId: { type: string }

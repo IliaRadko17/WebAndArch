@@ -1,0 +1,16 @@
+node_modules
+dist
+build
+coverage
+data
+.env
+.env.local
+.git
+.github
+.DS_Store
+.vscode
+.idea
+docs
+test
+scripts
+k8s

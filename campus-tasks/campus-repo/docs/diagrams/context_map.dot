@@ -1,0 +1,19 @@
+digraph ctx {
+  rankdir=LR; fontname="DejaVu Sans"; labelloc=b; fontsize=12; labeljust=l; pad=0.4; nodesep=1.0; ranksep=1.6; newrank=true;
+  label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2"><TR><TD ALIGN="LEFT"><B><FONT POINT-SIZE="18">CampusTasks — контекстна карта (bounded contexts)</FONT></B></TD></TR><TR><TD ALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT"><B>Легенда зв'язків</B></TD></TR><TR><TD ALIGN="LEFT">1 — Teacher створює Task і стає його власником (Customer/Supplier)</TD></TR><TR><TD ALIGN="LEFT">2 — Student створює Submission (автор із токена); Teacher-власник оцінює його (оцінка 0–100 + коментар)</TD></TR><TR><TD ALIGN="LEFT">3 — Submission посилається на taskId через інтерфейс taskRepo.get, без SQL JOIN</TD></TR><TR><TD ALIGN="LEFT">4 — (майбутнє) подія «розв'язок отримано» → Tasks (пунктир)</TD></TR></TABLE>>;
+  node [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", margin="0.3,0.18"];
+  edge [fontname="DejaVu Sans Bold", fontsize=14, penwidth=1.6];
+
+  subgraph cluster_id { label="Identity (підтримуючий)"; style="rounded,filled"; fillcolor="#fff8e1"; color="#b58900"; margin=24;
+    user [label="User\nemail, role: student | teacher\nпароль (scrypt), токен JWT", fillcolor="#fffdf3"]; }
+  subgraph cluster_tasks { label="Tasks (ключовий)"; style="rounded,filled"; fillcolor="#e8f1fb"; color="#3b6ea5"; margin=24;
+    task [label="Task\ntitle, dueDate, priority\nauthorId (власник)", fillcolor="#f5f9fe"]; }
+  subgraph cluster_sub { label="Submissions (ключовий)"; style="rounded,filled"; fillcolor="#e6f4ea"; color="#2e7d32"; margin=24;
+    sub [label="Submission\ncontent, grade (0–100), feedback\n+ Idempotency-Key", fillcolor="#f4fbf6"]; }
+
+  user -> task [label=" 1 ", color="#b58900", fontcolor="#7a5c00"];
+  user -> sub  [label=" 2 ", color="#b58900", fontcolor="#7a5c00"];
+  task -> sub  [label=" 3 ", color="#3b6ea5", fontcolor="#1f4a7a"];
+  sub  -> task [label=" 4 ", style=dashed, color="#2e7d32", fontcolor="#1b5e20", constraint=false];
+
+}

@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: campus-tasks-ingress
+  namespace: campus-tasks
+spec:
+  rules:
+    - host: campus-tasks.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: campus-tasks-api
+                port:
+                  number: 80
