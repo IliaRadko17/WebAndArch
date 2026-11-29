@@ -32,10 +32,3 @@
 
 Виводи команд і відповіді на контрольні запитання — у `REPORT.md` форку.
 
-## Бонус
-
-Маніфести власного сервісу CampusTasks (необов'язково): [`k8s/`](../../k8s/): Namespace, ConfigMap, Secret (`JWT_SECRET`, `TEACHER_INVITE_CODE`), Deployment із probe на `/health`, Service, Ingress.
-
-## Висновок
-
-Демо-сервіс розгорнуто в Minikube декларативно (YAML), конфігурація винесена з образу в ConfigMap/Secret, а проби дозволяють Kubernetes самостійно відрізняти «живий» Pod від «готового приймати трафік».
