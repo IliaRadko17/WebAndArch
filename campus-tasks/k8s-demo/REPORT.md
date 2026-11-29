@@ -251,19 +251,3 @@ App started on port 8080 in mode prod
 ```
 
 ---
-
-## Відповіді на контрольні запитання
-
-**a) ConfigMap vs Secret.** Обидва передають конфігурацію в pod. ConfigMap — для неконфіденційних налаштувань
-(`APP_MODE`, `SLOW_MS`), зберігається відкрито. Secret — для чутливих даних (токени, паролі); значення кодуються base64
-(це **не** шифрування), доступ до них можна обмежити через RBAC, а за потреби вмикати шифрування at rest.
-
-**b) Liveness vs Readiness.** Liveness — «живий чи завис»: при провалі контейнер перезапускається. Readiness — «готовий
-приймати трафік»: при провалі pod прибирається з балансування, але не перезапускається.
-
-**c) Через які ресурси проходить запит.**
-- i. Через `kubectl port-forward`: localhost:8080 → port-forward → Service `k8s-demo-api` → Pod.
-- ii. Через `http://k8s-demo.local` *(рівень 90)*: DNS/hosts → Ingress controller → Ingress `k8s-demo-ingress` (host `k8s-demo.local`) → Service → Pod.
-
-**d) Оновлення конфігурації з ConfigMap через env.** Змінити ConfigMap → `kubectl apply` → `kubectl rollout restart deployment`,
-бо env фіксуються при старті контейнера; альтернатива — монтувати ConfigMap як volume.
