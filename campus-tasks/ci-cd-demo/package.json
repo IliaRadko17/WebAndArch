@@ -1,0 +1,12 @@
+{
+  "name": "ci-min-demo",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:ci": "jest --runInBand --ci --coverage"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
