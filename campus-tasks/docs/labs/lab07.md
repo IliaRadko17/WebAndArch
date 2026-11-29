@@ -46,6 +46,4 @@ docker run --rm -p 8080:8080 ghcr.io/iliaradko17/webandarch-api:latest
 
 У форку оновлено `ci.yml`: тригери push і pull_request, Node 20 з кешем, `npm ci`, тести з coverage, `upload-artifact`; додано `README` із кроками локального запуску.
 
-## Висновок
 
-Кожна зміна автоматично перевіряється, а готовий образ потрапляє в registry без ручних кроків; образи мають відстежувані теги за комітом і версією.
