@@ -42,7 +42,7 @@ docker run --rm -p 8080:8080 ghcr.io/iliaradko17/webandarch-api:latest
 | Що | Посилання |
 |---|---|
 | Мій форк `ci-cd-demo` | https://github.com/IliaRadko17/ci-cd-demo |
-| Успішний запуск CI у форку | https://github.com/IliaRadko17/ci-cd-demo/actions |
+| Успішний запуск CI у форку | [https://github.com/IliaRadko17/ci-cd-demo/actions](https://github.com/IliaRadko17/WebAndArch/actions/runs/46253413204) |
 
 У форку оновлено `ci.yml`: тригери push і pull_request, Node 20 з кешем, `npm ci`, тести з coverage, `upload-artifact`; додано `README` із кроками локального запуску.
 
