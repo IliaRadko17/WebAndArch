@@ -1,4 +1,4 @@
-node_modules
+**/node_modules
 dist
 build
 coverage
@@ -14,3 +14,6 @@ docs
 test
 scripts
 k8s
+ci-cd-demo
+k8s-demo
+observability-demo

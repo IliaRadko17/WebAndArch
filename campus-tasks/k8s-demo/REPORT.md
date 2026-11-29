@@ -251,3 +251,18 @@ App started on port 8080 in mode prod
 ```
 
 ---
+
+## Контрольні запитання
+
+**a) ConfigMap vs Secret.** ConfigMap зберігає неконфіденційні налаштування (`APP_MODE`, `SLOW_MS`, `ERROR_MODE`), Secret — чутливі дані
+(`SECRET_TOKEN`, паролі, токени). У Secret значення лише кодуються base64 (це не шифрування), але до нього можна окремо
+обмежити доступ через RBAC і ввімкнути шифрування в etcd; ConfigMap таких гарантій не дає.
+
+**b) Liveness vs readiness.** Liveness (`/healthz`) — «процес живий?»: після `failureThreshold` невдач kubelet перезапускає контейнер.
+Readiness (`/ready`) — «готовий приймати трафік?»: при невдачі Pod лишається працювати, але виключається з endpoints Service.
+
+**c) Шлях запиту через `kubectl port-forward`:** localhost:8080 → `kubectl port-forward` → Service `k8s-demo-api` (80 → 8080) → Pod.
+Шлях через `http://k8s-demo.local` (Ingress → Service → Pod) стосується рівня 90 і в цьому звіті не розглядається.
+
+**d) Оновлення конфігурації з env-змінних ConfigMap.** Змінні фіксуються при старті контейнера, тому після `kubectl apply` ConfigMap потрібен
+`kubectl rollout restart deployment k8s-demo-api -n k8s-demo`. Альтернатива для «гарячого» оновлення — змонтувати ConfigMap як volume.

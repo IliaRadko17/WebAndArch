@@ -15,5 +15,5 @@ module.exports = [
     files: ["public/**/*.js"],
     languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: globals.browser },
   },
-  { ignores: ["node_modules/", "coverage/", "data/"] },
+  { ignores: ["node_modules/", "coverage/", "data/", "ci-cd-demo/", "k8s-demo/", "observability-demo/"] },
 ];

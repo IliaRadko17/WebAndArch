@@ -18,6 +18,14 @@
     "cors": "^2.8.5",
     "express": "^4.21.1"
   },
+  "jest": {
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/ci-cd-demo/",
+      "/k8s-demo/",
+      "/observability-demo/"
+    ]
+  },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
     "eslint": "^9.14.0",
