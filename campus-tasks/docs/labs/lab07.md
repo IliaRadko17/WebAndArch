@@ -23,7 +23,7 @@ Workflow [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml):
 |---|---|
 | Репозиторій | https://github.com/IliaRadko17/WebAndArch/tree/main/campus-tasks |
 | Успішний запуск CI/CD | https://github.com/IliaRadko17/WebAndArch/actions/workflows/ci.yml |
-| Пакет образу в GHCR | https://github.com/IliaRadko17?tab=packages&repo_name=WebAndArch |
+| Пакет образу в GHCR | https://github.com/users/IliaRadko17/packages/container/package/webandarch-api |
 
 Бейдж статусу є на початку [`README.md`](../../README.md).
 

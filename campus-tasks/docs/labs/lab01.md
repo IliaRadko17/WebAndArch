@@ -37,7 +37,8 @@ npm start          # http://localhost:8080
 | Гілка | Що додано | Pull request |
 |---|---|---|
 | `main` | початкова структура (`.gitignore`, README) | — |
-| `lab1-4-5-backend-client` | backend, клієнт, CRUD, стійкість | [список PR](https://github.com/IliaRadko17/WebAndArch/pulls?q=is%3Apr) |
+| `lab1-4-5-backend-client` | backend, клієнт, CRUD, стійкість | — |
+| `fix/ci-and-docs` | CI у корені репозиторію, lint, jest, документація | [PR #1](https://github.com/IliaRadko17/WebAndArch/pull/1) |
 
 ## Висновок
 
