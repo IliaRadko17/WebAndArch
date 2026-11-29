@@ -1,12 +1,11 @@
 # CampusTasks
 
-![CI/CD](https://github.com/<OWNER>/<REPO>/actions/workflows/ci.yml/badge.svg)
+![CI/CD](https://github.com/IliaRadko17/WebAndArch/actions/workflows/ci.yml/badge.svg)
 
 Трекер завдань для студентів і викладачів: викладач створює завдання й оцінює розв'язки, студенти відправляють розв'язки й бачать оцінки.
 Доступ захищений входом (JWT) і ролями студент / викладач.
 Навчальний проєкт, що проходить шлях **клієнт → бекенд → БД → Docker → CI/CD → Observability → Kubernetes**.
 
-> Замініть `<OWNER>/<REPO>` у бейджі на ваші дані (наприклад, `maxim/campus-tasks`).
 
 ## Швидкий старт (локально)
 
@@ -119,20 +118,20 @@ docker stop campus-tasks
 
 ## CI/CD (Практична 7)
 
-Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml):
 
 1. **test** (на кожен push і PR): checkout → Node 22 з кешем npm → `npm ci` → lint → тести з coverage → артефакт `coverage` + Job Summary.
 2. **docker** (лише `main` або тег `vX.Y.Z`, після зеленого `test`): збірка образу сервісу `api` і публікація в **GHCR**:
-   `ghcr.io/<owner>/<repo>-api:<tag>`, теги `sha-<commit>`, `latest` (main), `X.Y.Z` (для тегів `vX.Y.Z`).
+   `ghcr.io/iliaradko17/webandarch-api:<tag>`, теги `sha-<commit>`, `latest` (main), `X.Y.Z` (для тегів `vX.Y.Z`).
 
 Додатково: `permissions` мінімальні (`packages: write` лише у job `docker`), `concurrency` з `cancel-in-progress`,
-`timeout-minutes`, [Dependabot](.github/dependabot.yml). Style points: семантичне тегування (`vX.Y.Z` + `sha-`), Job Summary, Dependabot, посилений контроль permissions/concurrency.
+`timeout-minutes`, [Dependabot](../.github/dependabot.yml). Style points: семантичне тегування (`vX.Y.Z` + `sha-`), Job Summary, Dependabot, посилений контроль permissions/concurrency.
 
 Запуск образу з GHCR:
 
 ```bash
-docker pull ghcr.io/<owner>/<repo>-api:latest
-docker run --rm -p 8080:8080 ghcr.io/<owner>/<repo>-api:latest
+docker pull ghcr.io/iliaradko17/webandarch-api:latest
+docker run --rm -p 8080:8080 ghcr.io/iliaradko17/webandarch-api:latest
 ```
 
 ## Спостережуваність і Kubernetes (Практичні 8–10)

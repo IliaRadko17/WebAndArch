@@ -32,12 +32,12 @@ npm start          # http://localhost:8080
 
 ## Git: гілки та pull request
 
-Репозиторій: https://github.com/<ЛОГІН>/campus-tasks
+Репозиторій: https://github.com/IliaRadko17/WebAndArch/tree/main/campus-tasks
 
 | Гілка | Що додано | Pull request |
 |---|---|---|
 | `main` | початкова структура (`.gitignore`, README) | — |
-| `lab1-4-5-backend-client` | backend, клієнт, CRUD, стійкість | <вставте посилання на PR> |
+| `lab1-4-5-backend-client` | backend, клієнт, CRUD, стійкість | [список PR](https://github.com/IliaRadko17/WebAndArch/pulls?q=is%3Apr) |
 
 ## Висновок
 

@@ -1,0 +1,118 @@
+name: CI/CD
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*.*.*"]
+    paths:
+      - "campus-tasks/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "campus-tasks/**"
+      - ".github/workflows/ci.yml"
+
+# мінімальні права; для публікації образу окремий job піднімає packages: write
+permissions:
+  contents: read
+
+# скасовуємо застарілі запуски на тій самій гілці
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: lint + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: campus-tasks
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+          cache-dependency-path: campus-tasks/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:ci
+
+      - name: Coverage -> Job Summary
+        if: always()
+        run: |
+          node -e "
+          const fs=require('fs');
+          if(!fs.existsSync('coverage/coverage-summary.json')) process.exit(0);
+          const t=JSON.parse(fs.readFileSync('coverage/coverage-summary.json')).total;
+          const row=(k)=>'| '+k+' | '+t[k].pct+'% |';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            '### Coverage\n| Metric | Covered |\n|---|---|\n'+['lines','statements','functions','branches'].map(row).join('\n')+'\n');
+          "
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: campus-tasks/coverage/
+          if-no-files-found: ignore
+
+  # Delivery: збірка образу сервісу api і публікація в GHCR (лише main або тег vX.Y.Z)
+  docker:
+    name: build & push image (GHCR)
+    needs: test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # GHCR вимагає нижній регістр: ghcr.io/<owner>/<repo>-<service>
+      - name: Compute image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-api" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata (tags)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build & push
+        uses: docker/build-push-action@v6
+        with:
+          context: campus-tasks
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Job Summary
+        run: |
+          {
+            echo "### Published image"
+            echo '```'
+            echo "${{ steps.meta.outputs.tags }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

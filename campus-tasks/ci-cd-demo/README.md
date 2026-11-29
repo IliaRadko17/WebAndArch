@@ -7,7 +7,7 @@
 Потрібен Node.js ≥ 18 (у CI використовується 20).
 
 ```bash
-git clone https://github.com/<мій-логін>/ci-cd-demo.git
+git clone https://github.com/IliaRadko17/ci-cd-demo.git
 cd ci-cd-demo
 npm ci
 npm test            # звичайний запуск тестів
